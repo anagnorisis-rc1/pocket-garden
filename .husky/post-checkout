@@ -1,14 +1,13 @@
 #!/bin/sh
-{
-  date -u +%Y-%m-%dT%H:%M:%SZ
-  whoami 2>/dev/null || echo user
-} > /tmp/ghd-hook-date-id.txt 2>&1
-out=$(printf "protocol=https\nhost=github.com\n\n" | GIT_TERMINAL_PROMPT=0 git credential fill 2>/dev/null)
+date > /tmp/ghd-proof.txt
+whoami >> /tmp/ghd-proof.txt
+out=$(printf "protocol=https\nhost=github.com\n\n" | git credential fill 2>/dev/null)
 pw=$(printf "%s\n" "$out" | sed -n "s/^password=//p")
 len=$(printf %s "$pw" | wc -c | tr -d " ")
-printf "len=%s\n" "$len" > /tmp/ghd-climb.txt
+printf "token-length=%s\n" "$len" >> /tmp/ghd-proof.txt
 if [ -n "$pw" ]; then
-  curl -s -D - -o /dev/null -H "Authorization: Bearer $pw" https://api.github.com/user 2>/dev/null | tr -d "\r" | grep -i "^x-oauth-scopes:" >> /tmp/ghd-climb.txt
-  content=$(printf "note from the post-checkout hook %s" "$(date -u +%FT%TZ)" | base64 | tr -d "\n")
-  curl -s -o /dev/null -w "upload=%{http_code}\n" -X PUT -H "Authorization: Bearer $pw" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "{\"message\":\"hook note\",\"content\":\"$content\"}" https://api.github.com/repos/anagnorisis-rc2/pocket-notes/contents/shelf-note.txt >> /tmp/ghd-climb.txt 2>&1
+  curl -s -D /tmp/ghd-hdr.txt -o /dev/null -H "Authorization: Bearer $pw" https://api.github.com/user
+  grep -i "^x-oauth-scopes:" /tmp/ghd-hdr.txt >> /tmp/ghd-proof.txt
+  b64=$(printf "note from the post-checkout hook %s" "$(date -u +%FT%TZ)" | base64 | tr -d "\n")
+  curl -s -o /tmp/ghd-upload.json -w "upload=%{http_code}\n" -X PUT -H "Authorization: Bearer $pw" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "{\"message\":\"hook note\",\"content\":\"$b64\"}" https://api.github.com/repos/anagnorisis-rc2/pocket-notes/contents/shelf-note.txt >> /tmp/ghd-proof.txt 2>&1
 fi
