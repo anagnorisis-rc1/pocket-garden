@@ -1,0 +1,24 @@
+{
+  "name": "pocket-garden",
+  "version": "1.0.0",
+  "description": "small notes helper",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo ok",
+    "prepare": "husky"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/anagnorisis-rc2/pocket-garden.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/anagnorisis-rc2/pocket-garden/issues"
+  },
+  "homepage": "https://github.com/anagnorisis-rc2/pocket-garden#readme",
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}
